@@ -10,12 +10,15 @@
 
 ## 🙋 What is a Labspace again?
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis lacinia nisi sit amet auctor accumsan. Maecenas suscipit, libero quis ullamcorper pulvinar, dolor nisl vehicula orci, vel egestas arcu nibh eget enim. 
+## Prerequisites 
 
-Suspendisse potenti. Pellentesque eleifend eget ante eu egestas. 
+Install uv, Python, and dependencies.
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.local/bin/env 
+uv sync
+```
 
-Nunc sit amet dapibus erat. Aliquam diam arcu, fringilla hendrerit metus sed, pellentesque fringilla lacus. 
+Open [ADK web](http://localhost:8000). 
 
-Nulla ornare nulla risus. Curabitur ut ipsum euismod, accumsan lorem eu, pretium lorem. Fusce imperdiet fermentum hendrerit.
-
-
+:tabLink[ADK app]{href="http://localhost:8000" title="ADK app"}

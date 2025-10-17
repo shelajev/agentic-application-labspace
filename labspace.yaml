@@ -1,6 +1,6 @@
-title: Labspace starter
+title: Learn to build agentic applications with MCP tools
 description: |
-  A basic template for creating a Labspace, including all of the boilerplate needed to write and publish a Labspace.
+  In this lab we're going to learn how to build an agentic application that uses local models for the brains of the AI and connects to MCP tools via the MCP catalog and MCP toolkit in Docker Desktop.
 
 sections:
   - title: Introduction
