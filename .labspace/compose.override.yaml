@@ -3,19 +3,51 @@ services:
     environment:
       PROJECT_CLONE_URL: https://github.com/shelajev/agentic-application-labspace
 
-  # workspace:
-  #   # Override the default image if desired
-  #   # More details - https://github.com/dockersamples/labspace-infra/blob/main/docs/configuration.md#overriding-the-workspace-image
-  #   image: dockersamples/labspace-workspace-java
+  # Adding the /HOST_HOME magic mount point to allow access to the Docker Desktop MCP Toolkit.
+  # This requires a new mountPath mutator and an update to the allowedSources in the mountSource gate.
+  socket-proxy:
+    environment:
+      CONFIG_DATA: |
+        mutators:
+          # Remap the project directory to the labspace content volume, since the project
+          # is running out of a volume.
+          - type: mountPath
+            from: /home/coder/project
+            to: labspace-content
 
-  #   # Override the default ports to publish additional ports you may need
-  #   # More details - https://github.com/dockersamples/labspace-infra/blob/main/docs/configuration.md#overriding-the-workspace-ports
-  #   ports: !override
-  #     - "6274:6274" # Expose the MCP inspector users will launch from inside the Labspace
-  #     - "8080:8080" # The port used by the app
+          - type: mountPath
+            from: /HOST_HOME/mcp
+            to: $HOME/.docker/mcp
 
-  #   # Add other environment variables as needed
-  #   environment:
-  #     DANGEROUSLY_OMIT_AUTH: "true" # Skip auth for the MCP Inspector
+          # If requests to use the Docker Socket are used (such as Testcontainers),
+          # use the proxied one to ensure permissions, remappings, etc. are applied
+          - type: mountPath
+            from: /var/run/docker.sock
+            to: labspace-socket-proxy/docker.sock
 
-# Add other models or services your Labspace may need
+          # Add labels to all newly created objects
+          - type: addLabels
+            labels:
+              labspace-resource: "true"
+
+          - type: addToNetwork
+            networks:
+              - labspace
+        gates:
+          - type: mountSource
+            allowedSources:
+              - labspace-content
+              - labspace-socket-proxy
+              - buildx_buildkit_default_state
+              - label:labspace-resource=true
+              - $HOME/.docker/mcp
+
+        responseFilters:
+          # Only return objects with the labels we mutated on
+          - type: labelFilter
+            objectsToFilter:
+              - containers
+              - volumes
+              - networks
+            requiredLabels:
+              labspace-resource: "true"
